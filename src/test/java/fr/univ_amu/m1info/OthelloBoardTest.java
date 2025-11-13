@@ -80,6 +80,44 @@ public class OthelloBoardTest {
     }
 
 
+    @Test
+    @DisplayName("Test getPion: limites et état initial")
+    void testinitialiserPlateau() {
+
+        assertEquals(OthelloBoard.WHITE, board.getPion(3, 3));
+        assertEquals(OthelloBoard.BLACK, board.getPion(3, 4));
+        assertEquals(OthelloBoard.BLACK, board.getPion(4, 3));
+        assertEquals(OthelloBoard.WHITE, board.getPion(4, 4));
+        assertEquals(OthelloBoard.EMPTY, board.getPion(0, 0));
+        assertEquals(OthelloBoard.EMPTY, board.getPion(2, 2));
+    }
+
+    @Test
+    void testCompterPions(){
+        assertEquals(2, board.compterPions(OthelloBoard.BLACK), "Score initial Noir doit être 2.");
+        assertEquals(2, board.compterPions(OthelloBoard.WHITE), "Score initial blanc doit être 2.");
+    }
+    @Test
+    void testGetJoueurCourant(){
+        assertEquals(OthelloBoard.BLACK, board.getJoueurCourant(), "joueur initial est noir");
+    }
+    @Test
+    void testChangerJoueur(){
+        board.changerJoueur();
+        assertEquals(OthelloBoard.WHITE, board.getJoueurCourant(), "joueur initial est blanc");
+        board.changerJoueur();
+        assertEquals(OthelloBoard.BLACK, board.getJoueurCourant(), "joueur initial est noir");
+    }
+    @Test
+    void testGetPion(){
+        assertEquals(OthelloBoard.WHITE, board.getPion(3, 3), "Case (3,3) doit être BLANCHE.");
+        assertEquals(OthelloBoard.WHITE, board.getPion(4, 4), "Case (3,3) doit être BLANCHE.");
+        assertEquals(OthelloBoard.BLACK, board.getPion(4, 3), "Case (3,3) doit être BLANCHE.");
+        assertEquals(OthelloBoard.BLACK, board.getPion(3, 4), "Case (3,3) doit être BLANCHE.");
+    }
+
+
+
 
     // -----------------------------------------------------------------
 
