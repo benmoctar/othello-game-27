@@ -107,6 +107,7 @@ public class OthelloBoardTest {
         board.changerJoueur();
         assertEquals(OthelloBoard.BLACK, board.getJoueurCourant(), "joueur initial est noir");
     }
+
     @Test
     void testGetPion(){
         assertEquals(OthelloBoard.WHITE, board.getPion(3, 3), "Case (3,3) doit être BLANCHE.");
