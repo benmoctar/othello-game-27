@@ -111,9 +111,9 @@ public class OthelloBoardTest {
     @Test
     void testGetPion(){
         assertEquals(OthelloBoard.WHITE, board.getPion(3, 3), "Case (3,3) doit être BLANCHE.");
-        assertEquals(OthelloBoard.WHITE, board.getPion(4, 4), "Case (3,3) doit être BLANCHE.");
-        assertEquals(OthelloBoard.BLACK, board.getPion(4, 3), "Case (3,3) doit être BLANCHE.");
-        assertEquals(OthelloBoard.BLACK, board.getPion(3, 4), "Case (3,3) doit être BLANCHE.");
+        assertEquals(OthelloBoard.WHITE, board.getPion(4, 4), "Case (4,4) doit être BLANCHE.");
+        assertEquals(OthelloBoard.BLACK, board.getPion(4, 3), "Case (4,3) doit être noire.");
+        assertEquals(OthelloBoard.BLACK, board.getPion(3, 4), "Case (3,4) doit être noire.");
     }
 
 
