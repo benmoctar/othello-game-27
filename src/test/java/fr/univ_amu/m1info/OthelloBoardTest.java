@@ -40,7 +40,7 @@ public class OthelloBoardTest {
     @DisplayName("Tâches 1 & 2 : Vérification de l'initialisation complète")
     void testInitialisationComplete() {
 
-        // --- Tâche 1 : Vérifier les 4 pions centraux ---
+        // ---- Tâche 1 : Vérifier les 4 pions centraux ----
         // Vérifier les pions blancs
         assertEquals(OthelloBoard.WHITE, board.getPion(3, 3), "Case (3,3) doit être BLANCHE.");
         assertEquals(OthelloBoard.WHITE, board.getPion(4, 4), "Case (4,4) doit être BLANCHE.");
