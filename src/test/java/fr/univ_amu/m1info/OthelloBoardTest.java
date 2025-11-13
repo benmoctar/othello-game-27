@@ -81,7 +81,6 @@ public class OthelloBoardTest {
 
 
     @Test
-    @DisplayName("Test getPion: limites et état initial")
     void testinitialiserPlateau() {
 
         assertEquals(OthelloBoard.WHITE, board.getPion(3, 3));
