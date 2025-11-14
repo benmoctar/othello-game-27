@@ -20,6 +20,7 @@ java {
 
 ext {
     junitVersion = '6.0.0'
+    junitPlatformVersion = '1.10.1'
 }
 
 tasks.withType(JavaCompile).configureEach {
@@ -28,14 +29,14 @@ tasks.withType(JavaCompile).configureEach {
 
 application {
     mainModule = 'fr.univ_amu.m1info.board_game_library'
-    mainClass = 'fr.univ_amu.m1info.board_game_library.HelloApplication'
+    mainClass = 'fr.univ_amu.m1info.board_game_library.othello.OthelloApplication'
     applicationDefaultJvmArgs = ['--enable-native-access=javafx.graphics']
 }
 
 jar {
     manifest {
-        attributes 'Main-Class': 'fr.univ_amu.m1info.board_game_library.HelloApplication'
-        attributes 'Automatic-Module-Name': 'fr.univ_amu.m1info.board_game_library'
+        attributes 'Main-Class': 'fr.univ_amu.m1info.board_game_library.othello.OthelloApplication'
+
     }
 }
 
@@ -45,8 +46,9 @@ javafx {
 }
 
 dependencies {
-    testImplementation("org.junit.jupiter:junit-jupiter-api:${junitVersion}")
-    testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:${junitVersion}")
+    testImplementation("org.junit.jupiter:junit-jupiter:${junitVersion}")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+    testImplementation("org.mockito:mockito-core:5.20.0")
 }
 
 tasks.compileJava {
