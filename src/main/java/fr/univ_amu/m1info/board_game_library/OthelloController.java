@@ -107,6 +107,7 @@ public class OthelloController implements BoardGameController {
                 new KeyFrame(d.multiply(6), e -> view.setCellColor(r, c, baseColor(r, c)))
         );
         t.play();
+
     }
 
     private void showIllegalMoveMessage() {
