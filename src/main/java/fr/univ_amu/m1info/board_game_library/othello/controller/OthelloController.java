@@ -1,129 +1,98 @@
 package fr.univ_amu.m1info.board_game_library.othello.controller;
 
-import fr.univ_amu.m1info.board_game_library.graphics.*;
-import fr.univ_amu.m1info.board_game_library.othello.model.OthelloBoard;
-import fr.univ_amu.m1info.board_game_library.othello.model.OthelloBoardObserver;
+import fr.univ_amu.m1info.board_game_library.graphics.BoardGameController;
+import fr.univ_amu.m1info.board_game_library.graphics.BoardGameView;
+import fr.univ_amu.m1info.board_game_library.graphics.Color;
+import fr.univ_amu.m1info.board_game_library.graphics.Shape;
+import fr.univ_amu.m1info.board_game_library.othello.model.OthelloGame;
+import fr.univ_amu.m1info.board_game_library.othello.model.PlayerColor;
+import fr.univ_amu.m1info.board_game_library.othello.model.GameResult;
 
-/**
- * Contrôleur du jeu Othello.
 
- */
-public class OthelloController implements BoardGameController, OthelloBoardObserver {
+public class OthelloController implements BoardGameController {
+    private static final String CURRENT_PLAYER_LABEL = "currentPlayerLabel";
+    private static final String SCORE_LABEL = "scoreLabel";
+    private static final String NEW_GAME_BUTTON = "newGameButton";
 
-    // ========== ATTRIBUTS ==========
-    /** Le modèle du jeu (logique métier) */
-    private OthelloBoard board;
-
-    /** La vue (interface graphique) */
+    private OthelloGame game;
     private BoardGameView view;
 
-    // ========== CONSTRUCTEUR ==========
-    /**
-     * Constructeur du contrôleur.
-     * Initialise le modèle et s'enregistre comme observateur.
-     */
     public OthelloController() {
-        this.board = new OthelloBoard();
-        this.board.ajouterObservateur(this);
+        this.game = new OthelloGame();
     }
 
-    // ========== INITIALISATION DE LA VUE ==========
-    /**
-     * Méthode appelée au démarrage de l'application.
-     * Initialise l'affichage du plateau.
-     */
     @Override
     public void initializeViewOnStart(BoardGameView view) {
         this.view = view;
-
-        // Colorier le plateau en vert
-        for (int row = 0; row < OthelloBoard.BOARD_SIZE; row++) {
-            for (int col = 0; col < OthelloBoard.BOARD_SIZE; col++) {
-                view.setCellColor(row, col, Color.DARKGREEN);
-            }
-        }
-
-        // Afficher les pions initiaux
-        afficherPlateau();
-
-        // Mettre à jour les scores
-        mettreAJourScores();
+        drawBoard();
+        updateStatusLabels();
     }
 
-    // ========== GESTION DES ÉVÉNEMENTS UTILISATEUR ==========
-    /**
-     * Méthode appelée quand l'utilisateur clique sur une case du plateau.
-     */
     @Override
     public void boardActionOnClick(int row, int column) {
-        // TODO: Implémenter la logique de jeu
-        // Pour l'instant, afficher dans la console
-        System.out.println("Clic sur la case (" + row + ", " + column + ")");
-        System.out.println("Joueur courant: " +
-                (board.getJoueurCourant() == OthelloBoard.BLACK ? "NOIR" : "BLANC"));
-
-        // Afficher l'état du plateau dans la console (debug)
-        board.afficherPlateau();
+        if (game.makeMove(row, column)) {
+            drawBoard();
+            updateStatusLabels();
+            checkGameOver();
+        }
     }
 
-    /**
-     * Méthode appelée quand l'utilisateur clique sur un bouton.
-     */
     @Override
     public void buttonActionOnClick(String buttonId) {
-        if ("btn-new".equals(buttonId)) {
-            // Nouvelle partie
-            board.reinitialiser();
-            System.out.println("=== NOUVELLE PARTIE ===");
+        if (NEW_GAME_BUTTON.equals(buttonId)) {
+            startNewGame();
         }
     }
 
-    // ========== PATTERN OBSERVER ==========
-    /**
-     * Méthode appelée automatiquement quand le plateau change.
-     * Met à jour l'affichage de la vue.
-     */
-    @Override
-    public void onBoardChanged() {
-        if (view != null) {
-            afficherPlateau();
-            mettreAJourScores();
-        }
+    private void startNewGame() {
+        game = new OthelloGame();
+        view.resetBoard();
+        drawBoard();
+        updateStatusLabels();
     }
 
-    // ========== MÉTHODES PRIVÉES D'AFFICHAGE ==========
-    /**
-     * Affiche tous les pions sur le plateau.
-     */
-    private void afficherPlateau() {
-        // Parcourir toutes les cases
-        for (int row = 0; row < OthelloBoard.BOARD_SIZE; row++) {
-            for (int col = 0; col < OthelloBoard.BOARD_SIZE; col++) {
-                // Retirer les anciennes formes
-                view.removeShapesAtCell(row, col);
-
-                // Ajouter le pion s'il y en a un
-                int piece = board.getPion(row, col);
-                if (piece == OthelloBoard.BLACK) {
-                    view.addShapeAtCell(row, col, Shape.CIRCLE, Color.BLACK);
-                } else if (piece == OthelloBoard.WHITE) {
-                    view.addShapeAtCell(row, col, Shape.CIRCLE, Color.WHITE);
-                }
+    private void drawBoard() {
+        for (int row = 0; row < game.getBoardSize(); row++) {
+            for (int col = 0; col < game.getBoardSize(); col++) {
+                drawCell(row, col);
             }
         }
     }
 
-    /**
-     * Met à jour l'affichage des scores dans la barre de menu.
-     */
-    private void mettreAJourScores() {
-        int scoreNoir = board.compterPions(OthelloBoard.BLACK);
-        int scoreBlanc = board.compterPions(OthelloBoard.WHITE);
+    private void drawCell(int row, int column) {
+        view.setCellColor(row, column, Color.DARKGREEN);
+        view.removeShapesAtCell(row, column);
 
-        view.updateLabeledElement("score-noir", "Score Noir: " + scoreNoir);
-        view.updateLabeledElement("score-blanc", "Score Blanc: " + scoreBlanc);
+        PlayerColor piece = game.getPieceAt(row, column);
+        if (piece != null) {
+            Color color = piece == PlayerColor.BLACK ? Color.BLACK : Color.WHITE;
+            view.addShapeAtCell(row, column, Shape.CIRCLE, color);
+        }
+    }
 
-        String joueur = (board.getJoueurCourant() == OthelloBoard.BLACK) ? "Noir" : "Blanc";
-        view.updateLabeledElement("tour", "Tour: " + joueur);
+    private void updateStatusLabels() {
+        String currentPlayerText = "Current Player: " +
+                (game.getCurrentPlayer() == PlayerColor.BLACK ? "Black" : "White");
+        view.updateLabeledElement(CURRENT_PLAYER_LABEL, currentPlayerText);
+
+        GameResult result = game.getGameResult();
+        String scoreText = "Black: " + result.blackScore() + " - White: " + result.whiteScore();
+        view.updateLabeledElement(SCORE_LABEL, scoreText);
+    }
+
+    private void checkGameOver() {
+        if (!game.hasValidMoves()) {
+            GameResult result = game.getGameResult();
+            String message = buildGameOverMessage(result);
+            view.updateLabeledElement(CURRENT_PLAYER_LABEL, message);
+        }
+    }
+
+    private String buildGameOverMessage(GameResult result) {
+        if (result.winner() == null) {
+            return "Game Over - It's a tie!";
+        }
+        String winnerName = result.winner() == PlayerColor.BLACK ? "Black" : "White";
+        return "Game Over - " + winnerName + " wins!";
     }
 }

@@ -1,41 +1,52 @@
 package fr.univ_amu.m1info.board_game_library.othello;
 
-import fr.univ_amu.m1info.board_game_library.graphics.*;
-import fr.univ_amu.m1info.board_game_library.graphics.configuration.*;
+import fr.univ_amu.m1info.board_game_library.graphics.JavaFXBoardGameApplicationLauncher;
+import fr.univ_amu.m1info.board_game_library.graphics.configuration.BoardGameConfiguration;
+import fr.univ_amu.m1info.board_game_library.graphics.configuration.BoardGameDimensions;
+import fr.univ_amu.m1info.board_game_library.graphics.configuration.LabeledElementConfiguration;
+import fr.univ_amu.m1info.board_game_library.graphics.configuration.LabeledElementKind;
 import fr.univ_amu.m1info.board_game_library.othello.controller.OthelloController;
 
 import java.util.List;
 
-/**
- * Classe principale pour lancer l'application Othello.
- * Point d'entrée du jeu.
- */
+
 public class OthelloApplication {
+    private static final int BOARD_SIZE = 8;
+    private static final String GAME_TITLE = "Othello Game";
 
     public static void main(String[] args) {
-        // Configuration du plateau 8x8
-        BoardGameDimensions dimensions = new BoardGameDimensions(8, 8);
+        BoardGameConfiguration config = createConfiguration();
+        OthelloController controller = new OthelloController();
 
-        // Configuration des éléments de la barre de menu
-        List<LabeledElementConfiguration> menuElements = List.of(
-                new LabeledElementConfiguration("Score Noir: 2", "score-noir", LabeledElementKind.TEXT),
-                new LabeledElementConfiguration("Score Blanc: 2", "score-blanc", LabeledElementKind.TEXT),
-                new LabeledElementConfiguration("Tour: Noir", "tour", LabeledElementKind.TEXT),
-                new LabeledElementConfiguration("Nouvelle Partie", "btn-new", LabeledElementKind.BUTTON)
+        JavaFXBoardGameApplicationLauncher launcher =
+                JavaFXBoardGameApplicationLauncher.getInstance();
+        launcher.launchApplication(config, controller);
+    }
+
+    private static BoardGameConfiguration createConfiguration() {
+        BoardGameDimensions dimensions = new BoardGameDimensions(BOARD_SIZE, BOARD_SIZE);
+        List<LabeledElementConfiguration> elements = createMenuElements();
+
+        return new BoardGameConfiguration(GAME_TITLE, dimensions, elements);
+    }
+
+    private static List<LabeledElementConfiguration> createMenuElements() {
+        return List.of(
+                new LabeledElementConfiguration(
+                        "Current Player: Black",
+                        "currentPlayerLabel",
+                        LabeledElementKind.TEXT
+                ),
+                new LabeledElementConfiguration(
+                        "Black: 2 - White: 2",
+                        "scoreLabel",
+                        LabeledElementKind.TEXT
+                ),
+                new LabeledElementConfiguration(
+                        "New Game",
+                        "newGameButton",
+                        LabeledElementKind.BUTTON
+                )
         );
-
-        // Configuration complète du jeu
-        BoardGameConfiguration configuration = new BoardGameConfiguration(
-                "Othello - Équipe 27",
-                dimensions,
-                menuElements
-        );
-
-        // Créer le contrôleur
-        BoardGameController controller = new OthelloController();
-
-        // Lancer l'application
-        JavaFXBoardGameApplicationLauncher launcher = JavaFXBoardGameApplicationLauncher.getInstance();
-        launcher.launchApplication(configuration, controller);
     }
 }
