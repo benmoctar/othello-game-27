@@ -1,11 +1,13 @@
 package fr.univ_amu.m1info.board_game_library;
+
 import fr.univ_amu.m1info.board_game_library.graphics.*;
 import fr.univ_amu.m1info.board_game_library.graphics.configuration.*;
 
 import java.util.List;
 
 public final class OthelloApplication {
-    public static  void  main(String[]args) {
+
+    public static void main(String[] args) {
         var config = new BoardGameConfiguration(
                 "Othello",
                 new BoardGameDimensions(8, 8),
@@ -17,9 +19,10 @@ public final class OthelloApplication {
                         new LabeledElementConfiguration("Pass", "btnPass", LabeledElementKind.BUTTON)
                 )
         );
-        var controller=new OthelloController();
-        JavaFXBoardGameApplicationLauncher.getInstance().launchApplication(config,controller);
+
+        var controller = new OthelloController();
+        JavaFXBoardGameApplicationLauncher
+                .getInstance()
+                .launchApplication(config, controller);
     }
-
-
 }

@@ -6,141 +6,218 @@ import java.util.Deque;
 import java.util.List;
 
 public final class OthelloModelStub implements OthelloModel {
-    private static final int N = 8;
 
-    private final Cell[][] g = new Cell[N][N];
-    private Player cur = Player.BLACK;
+    private static final int BOARD_SIZE = 8;
 
-    private static final int[][] DIRS = {
+    private final Cell[][] board = new Cell[BOARD_SIZE][BOARD_SIZE];
+    private DiscColor currentSide = DiscColor.BLACK;
+
+    private static final int[][] DIRECTIONS = {
             {-1,-1}, {-1,0}, {-1,1},
             { 0,-1},          { 0,1},
             { 1,-1}, { 1,0},  { 1,1}
     };
 
-    private static final class Move {
-        final int r, c;
-        final Player who;
+    private static final class MoveRecord {
+        final int row;
+        final int col;
+        final DiscColor whoPlayed;
         final List<int[]> flipped;
         final boolean autoPass;
-        Move(int r, int c, Player who, List<int[]> flipped, boolean autoPass) {
-            this.r = r; this.c = c; this.who = who; this.flipped = flipped; this.autoPass = autoPass;
+
+        MoveRecord(int row, int col, DiscColor whoPlayed, List<int[]> flipped, boolean autoPass) {
+            this.row = row;
+            this.col = col;
+            this.whoPlayed = whoPlayed;
+            this.flipped = flipped;
+            this.autoPass = autoPass;
         }
     }
-    private final Deque<Move> history = new ArrayDeque<>();
 
-    public OthelloModelStub() { reset(); }
+    private final Deque<MoveRecord> history = new ArrayDeque<>();
 
-    @Override public int rows() { return N; }
-    @Override public int cols() { return N; }
-    @Override public Cell get(int r, int c) { return g[r][c]; }
-    @Override public Player current() { return cur; }
+    public OthelloModelStub() {
+        reset();
+    }
+
 
     @Override
-    public int count(Player p) {
-        int k = 0;
-        for (var row : g)
-            for (var cell : row)
-                if ((p == Player.BLACK && cell == Cell.BLACK) ||
-                        (p == Player.WHITE && cell == Cell.WHITE)) k++;
-        return k;
+    public int rows() {
+        return BOARD_SIZE;
     }
 
     @Override
-    public boolean play(int r, int c) {
-        if (g[r][c] != Cell.EMPTY) return false;
-        List<int[]> flips = stonesToFlip(r, c, cur);
-        if (flips.isEmpty()) return false;
+    public int cols() {
+        return BOARD_SIZE;
+    }
 
-        g[r][c] = colorOf(cur);
+    @Override
+    public Cell get(int row, int col) {
+        return board[row][col];
+    }
 
+    @Override
+    public DiscColor current() {
+        return currentSide;
+    }
 
+    @Override
+    public int count(DiscColor side) {
+        int count = 0;
+        for (Cell[] row : board) {
+            for (Cell cell : row) {
+                if ((side == DiscColor.BLACK && cell == Cell.BLACK) ||
+                        (side == DiscColor.WHITE && cell == Cell.WHITE)) {
+                    count++;
+                }
+            }
+        }
+        return count;
+    }
+
+    @Override
+    public boolean play(int row, int col) {
+        // Utilisé par le contrôleur : applique les règles complètes.
+        if (!isMoveLegal(row, col, currentSide)) {
+            return false;
+        }
+
+        List<int[]> flips = stonesToFlip(row, col, currentSide);
+        board[row][col] = colorOf(currentSide);
+        // Retourne les pions
         for (int[] pos : flips) {
-            g[pos[0]][pos[1]] = colorOf(cur);
+            board[pos[0]][pos[1]] = colorOf(currentSide);
         }
 
-        Player next = cur.opposite();
+        // Gestion du changement de joueur + auto-pass
+        DiscColor next = currentSide.opposite();
         boolean autoPass = false;
-        if (!hasAnyLegalMove(next) && hasAnyLegalMove(cur)) {
-
+        if (!hasAnyLegalMove(next) && hasAnyLegalMove(currentSide)) {
+            // Le prochain joueur ne peut pas jouer mais l'actuel oui → on reste sur le même camp
             autoPass = true;
-            next = cur;
+            next = currentSide;
         }
-        history.push(new Move(r, c, cur, flips, autoPass));
-        cur = next;
+
+        history.push(new MoveRecord(row, col, currentSide, flips, autoPass));
+        currentSide = next;
         return true;
     }
 
     @Override
     public void pass() {
 
-        cur = cur.opposite();
-
+        currentSide = currentSide.opposite();
     }
 
     @Override
     public void undo() {
-        if (history.isEmpty()) return;
-        Move m = history.pop();
+        if (history.isEmpty()) {
+            return;
+        }
+        MoveRecord m = history.pop();
 
-        cur = m.autoPass ? m.who.opposite() : m.who;
+        currentSide = m.autoPass ? m.whoPlayed.opposite() : m.whoPlayed;
+        board[m.row][m.col] = Cell.EMPTY;
 
-        g[m.r][m.c] = Cell.EMPTY;
-
-        Cell back = colorOf(m.who.opposite());
+        Cell backColor = colorOf(m.whoPlayed.opposite());
         for (int[] pos : m.flipped) {
-            g[pos[0]][pos[1]] = back;
+            board[pos[0]][pos[1]] = backColor;
         }
     }
 
     @Override
     public void reset() {
         history.clear();
-        for (int r = 0; r < N; r++)
-            for (int c = 0; c < N; c++)
-                g[r][c] = Cell.EMPTY;
 
-        g[3][3] = Cell.WHITE; g[3][4] = Cell.BLACK;
-        g[4][3] = Cell.BLACK; g[4][4] = Cell.WHITE;
+        for (int row = 0; row < BOARD_SIZE; row++) {
+            for (int col = 0; col < BOARD_SIZE; col++) {
+                board[row][col] = Cell.EMPTY;
+            }
+        }
 
-        cur = Player.BLACK;
+        // Position de départ Othello
+        board[3][3] = Cell.WHITE;
+        board[3][4] = Cell.BLACK;
+        board[4][3] = Cell.BLACK;
+        board[4][4] = Cell.WHITE;
+
+        currentSide = DiscColor.BLACK;
     }
 
+    public boolean isMoveLegal(int row, int col, DiscColor side) {
+        if (!inside(row, col) || board[row][col] != Cell.EMPTY) {
+            return false;
+        }
+        return !stonesToFlip(row, col, side).isEmpty();
+    }
 
-
-    private List<int[]> stonesToFlip(int r, int c, Player p) {
-        List<int[]> flips = new ArrayList<>();
-        if (g[r][c] != Cell.EMPTY) return flips;
-
-        Cell me = colorOf(p);
-        Cell opp = colorOf(p.opposite());
-
-        for (int[] d : DIRS) {
-            int dr = d[0], dc = d[1];
-            int i = r + dr, j = c + dc;
-
-            // D'abord au moins un adversaire
-            List<int[]> line = new ArrayList<>();
-            while (inside(i, j) && g[i][j] == opp) {
-                line.add(new int[]{i, j});
-                i += dr; j += dc;
+    public List<int[]> getLegalMoves(DiscColor side) {
+        List<int[]> moves = new ArrayList<>();
+        for (int row = 0; row < BOARD_SIZE; row++) {
+            for (int col = 0; col < BOARD_SIZE; col++) {
+                if (isMoveLegal(row, col, side)) {
+                    moves.add(new int[]{row, col});
+                }
             }
-            if (inside(i, j) && g[i][j] == me && !line.isEmpty()) {
+        }
+        return moves;
+    }
+    public boolean canPlay(DiscColor side) {
+        return hasAnyLegalMove(side);
+    }
+
+    public boolean isGameOver() {
+        return !canPlay(DiscColor.BLACK) && !canPlay(DiscColor.WHITE);
+    }
+
+    private List<int[]> stonesToFlip(int row, int col, DiscColor side) {
+        List<int[]> flips = new ArrayList<>();
+        if (board[row][col] != Cell.EMPTY) {
+            return flips;
+        }
+
+        Cell me = colorOf(side);
+        Cell opp = colorOf(side.opposite());
+
+        for (int[] d : DIRECTIONS) {
+            int dr = d[0];
+            int dc = d[1];
+            int r = row + dr;
+            int c = col + dc;
+
+            List<int[]> line = new ArrayList<>();
+
+            // Tant qu'on voit des pions adverses dans cette direction
+            while (inside(r, c) && board[r][c] == opp) {
+                line.add(new int[]{r, c});
+                r += dr;
+                c += dc;
+            }
+
+            // On termine sur un pion à nous ET on a vu au moins 1 pion adverse
+            if (inside(r, c) && board[r][c] == me && !line.isEmpty()) {
                 flips.addAll(line);
             }
         }
         return flips;
     }
-    private boolean hasAnyLegalMove(Player p) {
-        for (int r = 0; r < N; r++)
-            for (int c = 0; c < N; c++)
-                if (g[r][c] == Cell.EMPTY && !stonesToFlip(r, c, p).isEmpty())
+
+    private boolean hasAnyLegalMove(DiscColor side) {
+        for (int row = 0; row < BOARD_SIZE; row++) {
+            for (int col = 0; col < BOARD_SIZE; col++) {
+                if (isMoveLegal(row, col, side)) {
                     return true;
+                }
+            }
+        }
         return false;
     }
 
-    private boolean inside(int r, int c) { return r >= 0 && r < N && c >= 0 && c < N; }
+    private boolean inside(int row, int col) {
+        return row >= 0 && row < BOARD_SIZE && col >= 0 && col < BOARD_SIZE;
+    }
 
-    private static Cell colorOf(Player p) {
-        return (p == Player.BLACK) ? Cell.BLACK : Cell.WHITE;
+    private static Cell colorOf(DiscColor side) {
+        return (side == DiscColor.BLACK) ? Cell.BLACK : Cell.WHITE;
     }
 }
