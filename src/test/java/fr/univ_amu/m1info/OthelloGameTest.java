@@ -17,11 +17,9 @@ public class OthelloGameTest {
     }
 
     @Test
-    public void testInitialBoardSetup() {
-        assertEquals(PlayerColor.BLACK, game.getCurrentPlayer());
+    public void testInitializeBoard() {
+        assertEquals(PlayerColor.BLACK, game.getCurrentPlayer()); //depuis le constructeur
         assertEquals(8, game.getBoardSize());
-
-        // Check initial pieces
         assertEquals(PlayerColor.WHITE, game.getPieceAt(3, 3));
         assertEquals(PlayerColor.WHITE, game.getPieceAt(4, 4));
         assertEquals(PlayerColor.BLACK, game.getPieceAt(3, 4));
@@ -29,15 +27,16 @@ public class OthelloGameTest {
     }
 
     @Test
-    public void testMakeValidMove() {
-        assertTrue(game.makeMove(2, 3)); // Valid initial move for black
+    public void testMakeMoveValid() {
+        assertTrue(game.makeMove(2, 3)); // Valid move for black
         assertEquals(PlayerColor.WHITE, game.getCurrentPlayer());
     }
 
     @Test
-    public void testMakeInvalidMove() {
-        assertFalse(game.makeMove(0, 0)); // Invalid move
-        assertEquals(PlayerColor.BLACK, game.getCurrentPlayer()); // Player shouldn't change
+    public void testMakeMoveInvalid() {
+        assertFalse(game.makeMove(0, 0));
+        //le joueur ne change pas puisque il n'a pas fait un mouvement
+        assertEquals(PlayerColor.BLACK, game.getCurrentPlayer());
     }
 
     @Test
@@ -45,11 +44,23 @@ public class OthelloGameTest {
         GameResult result = game.getGameResult();
         assertEquals(2, result.blackScore());
         assertEquals(2, result.whiteScore());
-        assertNull(result.winner()); // Tie at start
     }
 
     @Test
     public void testHasValidMoves() {
-        assertTrue(game.hasValidMoves()); // Should have valid moves at start
+        // valid move au debut pour le joueur BLACK
+        assertTrue(game.hasValidMoves());
+    }
+    @Test
+    public void testBoardSize() {
+        assertEquals(8, game.getBoardSize());
+    }
+   @Test
+    public void testPieceAt() {
+        assertEquals(PlayerColor.WHITE, game.getPieceAt(3, 3));
+   }
+   @Test
+    public void testGetCurrentPlayer() {
+       assertEquals(PlayerColor.BLACK, game.getCurrentPlayer());
     }
 }

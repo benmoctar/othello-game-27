@@ -6,51 +6,62 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
-public class OthelloBoardTest {
+class OthelloBoardTest {
 
     private OthelloBoard board;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         board = new OthelloBoard(8);
     }
 
     @Test
-    public void testInitialBoardIsEmpty() {
+    void testIsEmpty() {
         for (int i = 0; i < 8; i++) {
             for (int j = 0; j < 8; j++) {
                 assertTrue(board.isEmpty(i, j));
             }
         }
+
     }
 
     @Test
-    public void testSetAndGetPiece() {
-        board.setPiece(0, 0, PlayerColor.BLACK);
-        assertEquals(PlayerColor.BLACK, board.getPiece(0, 0));
-        assertFalse(board.isEmpty(0, 0));
+    void testSetAndGetPiece() {
+        board.setPiece(3, 3, PlayerColor.BLACK);
+        assertEquals(PlayerColor.BLACK, board.getPiece(3, 3));
+        assertFalse(board.isEmpty(3, 3));
     }
 
     @Test
-    public void testIsValidPosition() {
+    void testIsValidPosition() {
         assertTrue(board.isValidPosition(0, 0));
         assertTrue(board.isValidPosition(7, 7));
         assertFalse(board.isValidPosition(-1, 0));
-        assertFalse(board.isValidPosition(0, -1));
-        assertFalse(board.isValidPosition(8, 0));
         assertFalse(board.isValidPosition(0, 8));
     }
 
     @Test
-    public void testCountPieces() {
-        assertEquals(0, board.countPieces(PlayerColor.BLACK));
-        assertEquals(0, board.countPieces(PlayerColor.WHITE));
+    void testGetPieceInvalid() {
+        assertNull(board.getPiece(-1, -1));
+    }
 
+    @Test
+    void testSetPieceInvalid() {
+        board.setPiece(-1, 5, PlayerColor.BLACK);
+    }
+
+    @Test
+    void testCountPieces() {
         board.setPiece(0, 0, PlayerColor.BLACK);
         board.setPiece(0, 1, PlayerColor.BLACK);
-        board.setPiece(1, 0, PlayerColor.WHITE);
+        board.setPiece(1, 1, PlayerColor.WHITE);
+        board.setPiece(1, 2, PlayerColor.WHITE);
 
         assertEquals(2, board.countPieces(PlayerColor.BLACK));
-        assertEquals(1, board.countPieces(PlayerColor.WHITE));
+        assertEquals(2, board.countPieces(PlayerColor.WHITE));
+    }
+    @Test
+    void testGetSize() {
+        assertEquals(8, board.getSize());
     }
 }

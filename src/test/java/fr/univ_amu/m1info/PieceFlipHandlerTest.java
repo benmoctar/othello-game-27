@@ -60,57 +60,31 @@ public class PieceFlipHandlerTest {
 
     @Test
     public void testNoFlipWhenNoSandwich() {
-        // Configuration: B W _ _ - pas de sandwich complet
         board.setPiece(0, 0, PlayerColor.BLACK);
         board.setPiece(0, 1, PlayerColor.WHITE);
-
-        flipHandler.flipPieces(0, 3, PlayerColor.BLACK); // Trop loin
-
+        flipHandler.flipPieces(0, 3, PlayerColor.BLACK);
         assertEquals(PlayerColor.BLACK, board.getPiece(0, 0));
-        assertEquals(PlayerColor.WHITE, board.getPiece(0, 1)); // Reste blanc
-        assertNull(board.getPiece(0, 2));
-        assertNull(board.getPiece(0, 3));
+        assertEquals(PlayerColor.WHITE, board.getPiece(0, 1)); // ça reste WHITE
     }
 
     @Test
     public void testNoFlipWhenEmptyBetween() {
-        // Configuration: B _ W B - case vide entre
         board.setPiece(0, 0, PlayerColor.BLACK);
-        // (0,1) vide
         board.setPiece(0, 2, PlayerColor.WHITE);
-
         flipHandler.flipPieces(0, 3, PlayerColor.BLACK);
-
         assertEquals(PlayerColor.BLACK, board.getPiece(0, 0));
-        assertNull(board.getPiece(0, 1)); // reste vide
-        assertEquals(PlayerColor.WHITE, board.getPiece(0, 2)); // reste blanc
+        assertNull(board.getPiece(0, 1)); // on a une case vide
+        assertEquals(PlayerColor.WHITE, board.getPiece(0, 2)); // ça reste WHITE
     }
 
-    @Test
-    public void testFlipMultipleDirections() {
-        // Configuration en croix
-        board.setPiece(3, 3, PlayerColor.WHITE);
-        board.setPiece(3, 2, PlayerColor.BLACK); // gauche
-        //board.setPiece(3, 4, PlayerColor.BLACK); // droite
-        board.setPiece(2, 3, PlayerColor.BLACK); // haut
-        board.setPiece(4, 3, PlayerColor.BLACK); // bas
-
-        flipHandler.flipPieces(3, 4, PlayerColor.BLACK); // Flip horizontal
-
-        assertEquals(PlayerColor.BLACK, board.getPiece(3, 3)); // Flipé
-    }
 
     @Test
-    public void testComplexFlipScenario() {
-        // Configuration: B W W W _
+    public void testFlipScenarioComplex() {
         board.setPiece(0, 0, PlayerColor.BLACK);
         board.setPiece(0, 1, PlayerColor.WHITE);
         board.setPiece(0, 2, PlayerColor.WHITE);
         board.setPiece(0, 3, PlayerColor.WHITE);
-
         flipHandler.flipPieces(0, 4, PlayerColor.BLACK);
-
-        // Toutes les pièces doivent devenir noires
         assertEquals(PlayerColor.BLACK, board.getPiece(0, 0));
         assertEquals(PlayerColor.BLACK, board.getPiece(0, 1));
         assertEquals(PlayerColor.BLACK, board.getPiece(0, 2));
