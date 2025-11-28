@@ -3,7 +3,6 @@ image: gradle:9.1.0-jdk-lts-and-current-alpine
 stages:
   - build
   - test
-  - run
 
 variables:
   GRADLE_OPTS: "-Dorg.gradle.daemon=false"
@@ -30,11 +29,3 @@ test:
       - build/test-results/test
       - build/reports/tests/test
     expire_in: 1 week
-
-run:
-  stage: run
-  script:
-    - java -jar build/libs/*.jar
-  rules:
-    - if: '$CI_COMMIT_BRANCH == "main"'
-
