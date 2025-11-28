@@ -2,6 +2,7 @@ image: gradle:9.1.0-jdk-lts-and-current-alpine
 
 stages:
   - build
+  - test
 
 variables:
   GRADLE_OPTS: "-Dorg.gradle.daemon=false"
@@ -12,8 +13,19 @@ before_script:
 build:
   stage: build
   script:
-    gradle --build-cache build
+    - gradle --build-cache build
   artifacts:
     paths:
       - build/libs/*.jar
+    expire_in: 1 week
+
+test:
+  stage: test
+  script:
+    - gradle --build-cache test
+  artifacts:
+    when: always
+    paths:
+      - build/test-results/test
+      - build/reports/tests/test
     expire_in: 1 week
