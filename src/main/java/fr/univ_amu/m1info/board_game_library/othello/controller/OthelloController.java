@@ -16,6 +16,7 @@ public class OthelloController implements BoardGameController {
     private static final String CURRENT_PLAYER_LABEL = "currentPlayerLabel";
     private static final String SCORE_LABEL = "scoreLabel";
     private static final String NEW_GAME_BUTTON = "newGameButton";
+    private static final String SHOW_MOVES_BUTTON = "showMovesButton";
 
     private OthelloGame game;
     private BoardGameView view;
@@ -44,6 +45,8 @@ public class OthelloController implements BoardGameController {
     public void buttonActionOnClick(String buttonId) {
         if (NEW_GAME_BUTTON.equals(buttonId)) {
             startNewGame();
+        }  else if (SHOW_MOVES_BUTTON.equals(buttonId)) {
+            highlightValidMoves();
         }
     }
 
@@ -109,5 +112,16 @@ public class OthelloController implements BoardGameController {
         );
         timeline.setCycleCount(1);
         timeline.play();
+    }
+
+    private void highlightValidMoves() {
+        for (int row = 0; row < game.getBoardSize(); row++) {
+            for (int col = 0; col < game.getBoardSize(); col++) {
+
+                if (game.isValidMove(row, col)) {
+                    view.setCellColor(row, col, Color.LIGHTGREEN);
+                }
+            }
+        }
     }
 }
