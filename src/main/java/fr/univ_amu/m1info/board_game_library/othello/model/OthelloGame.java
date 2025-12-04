@@ -42,7 +42,7 @@ public class OthelloGame {
 
         return true;
     }
-
+    //public boolean isValidMove(int row, int column) {return moveValidator.isValidMove(row, column, currentPlayer);}
     private void switchPlayer() {
         currentPlayer = currentPlayer.opposite();
     }

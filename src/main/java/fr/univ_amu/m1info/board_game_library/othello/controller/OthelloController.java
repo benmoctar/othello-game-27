@@ -80,6 +80,7 @@ public class OthelloController implements BoardGameController {
         view.updateLabeledElement(SCORE_LABEL, scoreText);
     }
 
+
     private void checkGameOver() {
         if (!game.hasValidMoves()) {
             GameResult result = game.getGameResult();
