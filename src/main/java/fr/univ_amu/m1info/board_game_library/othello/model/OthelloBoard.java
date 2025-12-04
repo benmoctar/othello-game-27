@@ -11,23 +11,19 @@ public class OthelloBoard {
     }
 
     public void setPiece(int row, int column, PlayerColor color) {
-        if (isValidPosition(row, column)) {
+        if (isInBoard(row, column)) {
             grid[row][column] = color;
         }
     }
 
     public PlayerColor getPiece(int row, int column) {
-        if (isValidPosition(row, column)) {
+        if (isInBoard(row, column)) {
             return grid[row][column];
         }
         return null;
     }
 
-    public boolean isEmpty(int row, int column) {
-        return isValidPosition(row, column) && grid[row][column] == null;
-    }
-
-    public boolean isValidPosition(int row, int column) {
+    public boolean isInBoard(int row, int column) {
         return row >= 0 && row < size && column >= 0 && column < size;
     }
 

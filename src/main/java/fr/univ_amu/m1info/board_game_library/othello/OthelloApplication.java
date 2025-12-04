@@ -46,6 +46,11 @@ public class OthelloApplication {
                         "New Game",
                         "newGameButton",
                         LabeledElementKind.BUTTON
+                ),
+                new LabeledElementConfiguration(
+                        "Show Moves",
+                        "showMovesButton",
+                        LabeledElementKind.BUTTON
                 )
         );
     }

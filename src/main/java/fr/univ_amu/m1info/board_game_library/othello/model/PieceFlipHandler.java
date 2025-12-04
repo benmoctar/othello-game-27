@@ -2,12 +2,6 @@ package fr.univ_amu.m1info.board_game_library.othello.model;
 
 
 public class PieceFlipHandler {
-    private static final int[][] DIRECTIONS = {
-            {-1, -1}, {-1, 0}, {-1, 1},
-            {0, -1},           {0, 1},
-            {1, -1},  {1, 0},  {1, 1}
-    };
-
     private final OthelloBoard board;
 
     public PieceFlipHandler(OthelloBoard board) {
@@ -15,17 +9,17 @@ public class PieceFlipHandler {
     }
 
     public void flipPieces(int row, int column, PlayerColor player) {
-        for (int[] direction : DIRECTIONS) {
-            flipInDirection(row, column, direction[0], direction[1], player);
+        for (Direction direction : Direction.values()) {
+            flipInDirection(row, column, direction, player);
         }
     }
 
-    private void flipInDirection(int row, int col, int dRow, int dCol, PlayerColor player) {
-        int currentRow = row + dRow;
-        int currentCol = col + dCol;
+    private void flipInDirection(int row, int col, Direction direction, PlayerColor player) {
+        int currentRow = row + direction.getRowDelta();
+        int currentCol = col + direction.getColumnDelta();
         boolean foundOpponent = false;
 
-        while (board.isValidPosition(currentRow, currentCol)) {
+        while (board.isInBoard(currentRow, currentCol)) {
             PlayerColor piece = board.getPiece(currentRow, currentCol);
 
             if (piece == null) {
@@ -35,26 +29,26 @@ public class PieceFlipHandler {
             if (piece == player.opposite()) {
                 foundOpponent = true;
             } else if (piece == player && foundOpponent) {
-                flipPiecesBackward(row, col, currentRow, currentCol, dRow, dCol, player);
+                flipPiecesBackward(row, col, currentRow, currentCol, direction, player);
                 return;
             } else {
                 return;
             }
 
-            currentRow += dRow;
-            currentCol += dCol;
+            currentRow += direction.getRowDelta();
+            currentCol += direction.getColumnDelta();
         }
     }
 
     private void flipPiecesBackward(int startRow, int startCol, int endRow, int endCol,
-                                    int dRow, int dCol, PlayerColor player) {
-        int currentRow = startRow + dRow;
-        int currentCol = startCol + dCol;
+                                    Direction direction, PlayerColor player) {
+        int currentRow = startRow + direction.getRowDelta();
+        int currentCol = startCol + direction.getColumnDelta();
 
         while (currentRow != endRow || currentCol != endCol) {
             board.setPiece(currentRow, currentCol, player);
-            currentRow += dRow;
-            currentCol += dCol;
+            currentRow += direction.getRowDelta();
+            currentCol += direction.getColumnDelta();
         }
     }
 }
