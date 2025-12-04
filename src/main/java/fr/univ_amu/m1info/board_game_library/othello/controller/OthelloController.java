@@ -9,6 +9,7 @@ import fr.univ_amu.m1info.board_game_library.othello.model.PlayerColor;
 import fr.univ_amu.m1info.board_game_library.othello.model.GameResult;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
+import javafx.scene.control.Alert;
 import javafx.util.Duration;
 
 
@@ -92,6 +93,8 @@ public class OthelloController implements BoardGameController {
             GameResult result = game.getGameResult();
             String message = buildGameOverMessage(result);
             view.updateLabeledElement(CURRENT_PLAYER_LABEL, message);
+
+            showGameOverDialog(result);
         }
     }
 
@@ -117,11 +120,31 @@ public class OthelloController implements BoardGameController {
     private void highlightValidMoves() {
         for (int row = 0; row < game.getBoardSize(); row++) {
             for (int col = 0; col < game.getBoardSize(); col++) {
-
                 if (game.isValidMove(row, col)) {
                     view.setCellColor(row, col, Color.LIGHTGREEN);
                 }
             }
         }
     }
+
+    private void showGameOverDialog(GameResult result) {
+        String title = "Game Over";
+        String content;
+
+        if (result.winner() == null) {
+            content = "It's a tie!\nFinal score:\nBlack: " + result.blackScore() +
+                    " - White: " + result.whiteScore();
+        } else {
+            String winnerName = result.winner() == PlayerColor.BLACK ? "Black" : "White";
+            content = "Congratulations!\nPlayer " + winnerName + " wins!\n\nFinal score:\nBlack: " +
+                    result.blackScore() + " - White: " + result.whiteScore();
+        }
+
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setTitle(title);
+        alert.setHeaderText(null);
+        alert.setContentText(content);
+        alert.showAndWait();
+    }
+
 }
