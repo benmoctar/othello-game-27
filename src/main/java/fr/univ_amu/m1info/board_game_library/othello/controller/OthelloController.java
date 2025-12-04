@@ -7,6 +7,9 @@ import fr.univ_amu.m1info.board_game_library.graphics.Shape;
 import fr.univ_amu.m1info.board_game_library.othello.model.OthelloGame;
 import fr.univ_amu.m1info.board_game_library.othello.model.PlayerColor;
 import fr.univ_amu.m1info.board_game_library.othello.model.GameResult;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
+import javafx.util.Duration;
 
 
 public class OthelloController implements BoardGameController {
@@ -34,7 +37,7 @@ public class OthelloController implements BoardGameController {
             drawBoard();
             updateStatusLabels();
             checkGameOver();
-        }
+        } else {flashInvalidMove(row, column);}
     }
 
     @Override
@@ -95,5 +98,16 @@ public class OthelloController implements BoardGameController {
         }
         String winnerName = result.winner() == PlayerColor.BLACK ? "Black" : "White";
         return "Game Over - " + winnerName + " wins!";
+    }
+
+    private void flashInvalidMove(int row, int column) {
+        Timeline timeline = new Timeline(
+                new KeyFrame(Duration.ZERO, e -> view.setCellColor(row, column, Color.RED)),
+                new KeyFrame(Duration.millis(200), e -> view.setCellColor(row, column, Color.DARKGREEN)),
+                new KeyFrame(Duration.millis(400), e -> view.setCellColor(row, column, Color.RED)),
+                new KeyFrame(Duration.millis(600), e -> view.setCellColor(row, column, Color.DARKGREEN))
+        );
+        timeline.setCycleCount(1);
+        timeline.play();
     }
 }
