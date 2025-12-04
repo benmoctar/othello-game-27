@@ -28,7 +28,7 @@ public class OthelloControllerTest {
         // Vérifie si les 4 pièces initiales sont dessinées
         verify(mockView, times(4)).addShapeAtCell(anyInt(), anyInt(), any(), any());
 
-        // Vérifie les labels
+        // on Vérifie les labels
         verify(mockView, times(1)).updateLabeledElement(eq("currentPlayerLabel"), anyString());
         verify(mockView, times(1)).updateLabeledElement(eq("scoreLabel"), anyString());
     }

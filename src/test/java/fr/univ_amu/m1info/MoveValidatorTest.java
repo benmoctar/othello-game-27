@@ -60,8 +60,6 @@ class MoveValidatorTest {
         board.setPiece(3, 3, opponent);
         final int moveRow = 3;
         final int moveCol = 2;
-        final int dRow = 0;
-        final int dCol = 1;    // Direction vers la droite a partir de la case (3,2) de moveRow et moveCol
         assertTrue(validator.hasFlippablePiecesInDirection(moveRow, moveCol, Direction.EAST, player));
     }
 
